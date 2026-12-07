@@ -7,9 +7,9 @@ import { SHADES } from '../config/brand';
 
 const BulletTube: React.FC<{
   color: string;
-  capRef?: React.RefObject<THREE.Mesh | null>;
-  bulletRef?: React.RefObject<THREE.Group | null>;
-  groupRef?: React.RefObject<THREE.Group | null>;
+  capRef?: React.RefObject<THREE.Mesh>;
+  bulletRef?: React.RefObject<THREE.Group>;
+  groupRef?: React.RefObject<THREE.Group>;
   position?: [number, number, number];
   scale?: number;
 }> = ({ color, capRef, bulletRef, groupRef, position = [0, 0, 0], scale = 1 }) => (
