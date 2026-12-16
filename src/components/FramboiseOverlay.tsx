@@ -35,7 +35,7 @@ export const FramboiseOverlay: React.FC<FramboiseOverlayProps> = ({ onAddToBag }
           data-cursor="hover"
           className="pointer-events-auto self-start sm:self-end px-6 py-3 rounded-full bg-[#B81332] text-[#F4F2EE] font-mono-label text-[10px] hover:bg-[#8E0D26] transition-colors"
         >
-          Add framboise — €{SHADES.framboise.price}
+          Add raspberry — €{SHADES.framboise.price}
         </button>
       </div>
     </section>

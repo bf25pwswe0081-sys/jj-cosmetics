@@ -18,7 +18,7 @@ function createFramboiseTexture(): THREE.CanvasTexture {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.font = '900 220px "Inter Tight", -apple-system, BlinkMacSystemFont, sans-serif';
-    ctx.fillText('FRAMBOISE', canvas.width / 2, canvas.height / 2);
+    ctx.fillText('RASPBERRY', canvas.width / 2, canvas.height / 2);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.anisotropy = 8;

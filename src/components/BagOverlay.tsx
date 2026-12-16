@@ -26,7 +26,7 @@ export const BagOverlay: React.FC<BagOverlayProps> = ({ onShopKit }) => {
             It&apos;s in the bag.
           </h2>
           <p className="text-sm sm:text-base text-[#3B2418]/75 leading-relaxed mb-7 max-w-sm">
-            All three melting lip tints—cacao, pêche, and framboise—packed inside our signature
+            All three melting lip tints—cocoa, peach, and raspberry—packed inside our signature
             cord-handled tote.
           </p>
 

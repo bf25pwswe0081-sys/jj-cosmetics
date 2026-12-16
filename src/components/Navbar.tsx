@@ -35,9 +35,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [openMenu, setOpenMenu] = useState<ProductCategory | null>(null);
 
   const shadeLinks: { id: string; label: string; shade: ShadeId }[] = [
-    { id: 'cacao-melt', label: 'cacao', shade: 'cacao' },
-    { id: 'peche', label: 'pêche', shade: 'peche' },
-    { id: 'framboise', label: 'framboise', shade: 'framboise' },
+    { id: 'cacao-melt', label: 'cocoa', shade: 'cacao' },
+    { id: 'peche', label: 'peach', shade: 'peche' },
+    { id: 'framboise', label: 'raspberry', shade: 'framboise' },
   ];
 
   const menuProducts = openMenu

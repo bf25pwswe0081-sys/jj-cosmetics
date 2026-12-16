@@ -36,9 +36,9 @@ export const CacaoMeltScene: React.FC = () => {
     const count = isMobile ? 10 : 18;
     const palette = ['#2B160C', '#3B2418', '#52301E', '#6B3E26'];
     return Array.from({ length: count }, (_, i) => {
-      const z = THREE.MathUtils.lerp(-2.4, 1.4, (i % 5) / 4);
+      const z = THREE.MathUtils.lerp(-2.4, -0.4, (i % 5) / 4);
       const angle = (i / count) * Math.PI * 2;
-      const radius = 1.6 + (i % 3) * 1.1;
+      const radius = 2.15 + (i % 3) * 0.95;
       return {
         pos: [
           Math.cos(angle) * radius * (isMobile ? 0.65 : 1.05),

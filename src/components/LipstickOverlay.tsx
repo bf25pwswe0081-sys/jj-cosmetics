@@ -69,7 +69,7 @@ export const LipstickOverlay: React.FC<LipstickOverlayProps> = ({ onSelectProduc
             velvet bullet lipstick
           </h2>
           <p className="text-sm sm:text-base text-[#F4F2EE]/80 max-w-sm leading-relaxed mb-6">
-            soft-matte metallic-brown bullet with one-swipe pigment in cacao, pêche, and framboise.
+            soft-matte metallic-brown bullet with one-swipe pigment in cocoa, peach, and raspberry.
           </p>
           <button
             type="button"

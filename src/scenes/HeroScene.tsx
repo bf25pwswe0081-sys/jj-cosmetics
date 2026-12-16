@@ -91,50 +91,50 @@ export const HeroScene: React.FC = () => {
 
     const tubeBaseScale = isMobile ? 0.52 : 0.72;
 
-    // 1. Nude / Pêche tube — IN FRONT of the "u" (z > 0)
+    // 1. Nude / Peach tube — Center lane
     if (nudeTubeRef.current) {
       const activeBoost = scrollState.activeShade === 'peche' ? 0.12 : 0;
       nudeTubeRef.current.position.set(
-        (isMobile ? -0.1 : -0.15) + mx * 0.12,
-        -0.45 + Math.sin(t * 1.1) * 0.06 + heroP * 1.1 + my * 0.08,
+        mx * 0.1,
+        -0.45 + Math.sin(t * 1.1) * 0.05 + heroP * 1.05 + my * 0.08,
         0.55 + activeBoost
       );
       nudeTubeRef.current.rotation.set(
-        0.22 + heroP * 0.35 + my * 0.12,
-        t * 0.35 + mx * 0.25,
-        -0.28 + heroP * 0.25
+        0.14 + heroP * 0.25 + my * 0.1,
+        t * 0.35 + mx * 0.2,
+        -0.12 + heroP * 0.12
       );
       nudeTubeRef.current.scale.setScalar(tubeBaseScale * (1 - cacaoP * 0.2));
     }
 
-    // 2. Chocolate / Cacao tube — BEHIND "J" (z < 0)
+    // 2. Cocoa tube — Left lane
     if (cacaoTubeRef.current) {
       const activeBoost = scrollState.activeShade === 'cacao' ? 0.15 : 0;
       cacaoTubeRef.current.position.set(
-        (isMobile ? -0.85 : -1.35) + mx * 0.14,
-        -0.55 + Math.cos(t * 0.95) * 0.06 + heroP * 0.95 + my * 0.08,
+        (isMobile ? -0.9 : -1.45) + mx * 0.1,
+        -0.52 + Math.cos(t * 0.95) * 0.05 + heroP * 1.05 + my * 0.08,
         -0.38 + activeBoost
       );
       cacaoTubeRef.current.rotation.set(
-        -0.18 + heroP * 0.4 + my * 0.1,
-        -t * 0.28 + mx * 0.2,
-        0.34 - heroP * 0.18
+        -0.12 + heroP * 0.25 + my * 0.1,
+        -t * 0.28 + mx * 0.18,
+        0.18 - heroP * 0.1
       );
-      cacaoTubeRef.current.scale.setScalar(tubeBaseScale * 1.04);
+      cacaoTubeRef.current.scale.setScalar(tubeBaseScale * 1.02);
     }
 
-    // 3. Red / Framboise tube — IN FRONT of "J" (z > 0)
+    // 3. Raspberry tube — Right lane
     if (redTubeRef.current) {
       const activeBoost = scrollState.activeShade === 'framboise' ? 0.15 : 0;
       redTubeRef.current.position.set(
-        (isMobile ? 0.85 : 1.35) + mx * 0.14,
-        -0.38 + Math.sin(t * 1.25 + 1.5) * 0.06 + heroP * 1.25 + my * 0.08,
+        (isMobile ? 0.9 : 1.45) + mx * 0.1,
+        -0.42 + Math.sin(t * 1.25 + 1.5) * 0.05 + heroP * 1.05 + my * 0.08,
         0.42 + activeBoost
       );
       redTubeRef.current.rotation.set(
-        0.16 + heroP * 0.35 + my * 0.15,
-        t * 0.32 + 1.2 + mx * 0.22,
-        0.42 + heroP * 0.22
+        0.12 + heroP * 0.25 + my * 0.12,
+        t * 0.32 + 1.2 + mx * 0.18,
+        0.18 + heroP * 0.1
       );
       redTubeRef.current.scale.setScalar(tubeBaseScale * 0.96);
     }

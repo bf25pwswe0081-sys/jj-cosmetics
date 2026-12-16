@@ -97,13 +97,13 @@ export const PecheOverlay: React.FC<PecheOverlayProps> = ({ onAddToBag }) => {
             {SHADES.peche.label}
           </span>
           <h2 className="font-display font-black text-6xl sm:text-7xl md:text-8xl tracking-[-0.05em] leading-[0.88] mb-5">
-            Pêche
+            Peach
           </h2>
           <p className="text-sm sm:text-base text-[#3B2418]/80 max-w-sm leading-relaxed mb-6">
             {SHADES.peche.description}
           </p>
 
-          {/* Finish toggle + Shop pêche pill */}
+          {/* Finish toggle + Shop peach pill */}
           <div className="flex flex-wrap items-center gap-4">
             <button
               type="button"
@@ -111,7 +111,7 @@ export const PecheOverlay: React.FC<PecheOverlayProps> = ({ onAddToBag }) => {
               data-cursor="hover"
               className="px-6 py-3 rounded-full bg-[#3B2418] text-[#F4F2EE] font-mono-label text-[10px] hover:bg-[#2A170E] transition-colors"
             >
-              Shop pêche — €{SHADES.peche.price}
+              Shop peach — €{SHADES.peche.price}
             </button>
 
             <button

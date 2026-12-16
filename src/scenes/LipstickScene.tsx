@@ -90,28 +90,28 @@ export const LipstickScene: React.FC = () => {
     }
 
     if (heroTubeRef.current) {
-      const ringMix = THREE.MathUtils.smoothstep(p, 0.45, 0.65);
+      const ringMix = THREE.MathUtils.smoothstep(p, 0.42, 0.5);
       heroTubeRef.current.position.set(
-        mx * 0.14,
+        mx * 0.12,
         -0.1 + Math.sin(t * 1.1) * 0.05 + my * 0.08,
         THREE.MathUtils.lerp(0.6, -0.4, ringMix)
       );
       heroTubeRef.current.rotation.y = t * 0.35 + mx * 0.25;
-      heroTubeRef.current.scale.setScalar((isMobile ? 0.58 : 0.78) * (1 - ringMix * 0.95));
-      heroTubeRef.current.visible = ringMix < 0.95;
+      heroTubeRef.current.scale.setScalar((isMobile ? 0.58 : 0.78) * (1 - ringMix));
+      heroTubeRef.current.visible = ringMix < 0.98;
     }
 
-    // Phase 2 (0.48..1): 3 shades orbit in a ring around the camera
+    // Phase 2 (0.52..1): 3 shades orbit cleanly in a ring without touching
     if (ringRef.current) {
-      const ringIn = THREE.MathUtils.smoothstep(p, 0.45, 0.7);
+      const ringIn = THREE.MathUtils.smoothstep(p, 0.52, 0.72);
       ringRef.current.visible = ringIn > 0.02;
       ringRef.current.scale.setScalar(ringIn * (isMobile ? 0.52 : 0.68));
-      ringRef.current.rotation.y = (p - 0.5) * Math.PI * 2.2 + t * 0.25 + mx * 0.25;
-      ringRef.current.rotation.x = 0.12 + my * 0.1;
+      ringRef.current.rotation.y = (p - 0.52) * Math.PI * 2.0 + t * 0.25 + mx * 0.2;
+      ringRef.current.rotation.x = 0.12 + my * 0.08;
     }
   });
 
-  const ringRadius = isMobile ? 1.15 : 1.65;
+  const ringRadius = isMobile ? 1.25 : 1.85;
 
   return (
     <group ref={rootRef} visible={false}>

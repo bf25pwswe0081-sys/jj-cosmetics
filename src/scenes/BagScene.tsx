@@ -36,9 +36,9 @@ function createReceiptTexture(): THREE.CanvasTexture {
 
     ctx.textAlign = 'left';
     const items = [
-      ['01  BR-01 CACAO TINT', '€28.00'],
-      ['01  BR-02 PECHE TINT', '€28.00'],
-      ['01  BR-03 FRAMBOISE', '€28.00'],
+      ['01  BR-01 COCOA TINT', '€28.00'],
+      ['01  BR-02 PEACH TINT', '€28.00'],
+      ['01  BR-03 RASPBERRY', '€28.00'],
       ['01  JJ TOTE BAG', '€12.50'],
       ['PROMO: TRIO KIT (-15%)', '-€14.50'],
     ];
@@ -142,49 +142,49 @@ export const BagScene: React.FC = () => {
     const mx = mouseState.x;
     const my = mouseState.y;
 
-    // Tote bag on the right (or centered lower on mobile)
+    // Tote bag strictly on the right side
     if (bagRef.current) {
       bagRef.current.position.set(
-        (isMobile ? 0 : 1.55) + mx * 0.14,
-        (isMobile ? -0.55 : -0.25) + Math.sin(t * 1.1) * 0.05 + my * 0.08,
-        0
+        (isMobile ? 0.65 : 1.75) + mx * 0.1,
+        (isMobile ? -0.55 : -0.35) + Math.sin(t * 1.1) * 0.04 + my * 0.06,
+        -0.1
       );
       bagRef.current.rotation.set(
-        my * 0.08,
-        -0.32 + Math.sin(t * 0.8) * 0.08 + mx * 0.22,
-        Math.sin(t * 1.2) * 0.035
+        my * 0.06,
+        -0.28 + Math.sin(t * 0.8) * 0.06 + mx * 0.16,
+        Math.sin(t * 1.2) * 0.025
       );
-      const s = isMobile ? 0.72 : 1.0;
+      const s = isMobile ? 0.66 : 0.94;
       bagRef.current.scale.setScalar(s);
     }
 
-    // Tubes drop into the bag as scroll progresses
+    // Lipsticks neatly aligned side-by-side above the bag so none touch or pass through each other
     const dropProgress = THREE.MathUtils.smoothstep(p, 0.15, 0.65);
     const tubeConfigs = [
-      { ref: tube1Ref, xOff: -0.22, zOff: 0.08, delay: 0 },
-      { ref: tube2Ref, xOff: 0.04, zOff: -0.05, delay: 0.08 },
-      { ref: tube3Ref, xOff: 0.26, zOff: 0.06, delay: 0.16 },
+      { ref: tube1Ref, xOff: -0.44, zOff: 0.08, delay: 0 },
+      { ref: tube2Ref, xOff: 0.0, zOff: 0.08, delay: 0.08 },
+      { ref: tube3Ref, xOff: 0.44, zOff: 0.08, delay: 0.16 },
     ];
 
     tubeConfigs.forEach(({ ref, xOff, zOff, delay }) => {
       if (!ref.current) return;
       const localP = THREE.MathUtils.clamp((dropProgress - delay) / (1 - delay), 0, 1);
       const eased = 1 - Math.pow(1 - localP, 3);
-      const y = THREE.MathUtils.lerp(3.2, 0.62, eased);
+      const y = THREE.MathUtils.lerp(2.8, 0.82, eased);
       ref.current.position.set(xOff, y, zOff);
-      ref.current.rotation.set(0.15, t * 0.4 + delay * 10, (xOff * -0.4));
-      ref.current.scale.setScalar(0.56);
+      ref.current.rotation.set(0.08, t * 0.35 + delay * 6, 0);
+      ref.current.scale.setScalar(0.5);
     });
 
-    // Cloth-like bent paper receipt sliding down and drifting across
+    // Bill / Receipt stays strictly on its own dedicated left side — never crosses the bag or lipsticks
     if (receiptRef.current) {
       const rP = THREE.MathUtils.smoothstep(p, 0.1, 0.85);
       receiptRef.current.position.set(
-        THREE.MathUtils.lerp(-0.8, 0.65, rP) + mx * 0.16,
-        THREE.MathUtils.lerp(2.8, -1.6, rP) + my * 0.1,
-        1.15
+        (isMobile ? -0.85 : -1.75) + mx * 0.1,
+        THREE.MathUtils.lerp(2.4, -0.45, rP) + my * 0.08,
+        0.55
       );
-      receiptRef.current.rotation.set(0.15, -0.22 + rP * 0.4, -0.18 + Math.sin(t) * 0.05);
+      receiptRef.current.rotation.set(0.1, 0.16, -0.06 + Math.sin(t) * 0.03);
 
       // Animate cloth wave in vertices
       const posAttr = receiptGeo.attributes.position;

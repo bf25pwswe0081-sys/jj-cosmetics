@@ -8,7 +8,7 @@ interface CacaoMeltOverlayProps {
 
 export const CacaoMeltOverlay: React.FC<CacaoMeltOverlayProps> = ({ onAddToBag }) => {
   const lines = [
-    'Cold-pressed cacao butter',
+    'Cold-pressed cocoa butter',
     'meets sheer espresso pigment.',
     'Zero stickiness. Pure melt.',
   ];
@@ -66,7 +66,7 @@ export const CacaoMeltOverlay: React.FC<CacaoMeltOverlayProps> = ({ onAddToBag }
             data-cursor="hover"
             className="pointer-events-auto inline-flex items-center gap-3 px-6 py-3 rounded-full bg-[#F4F2EE] text-[#3B2418] font-mono-label text-[10px] hover:bg-[#E4C3A3] transition-colors"
           >
-            <span>Add cacao — €{SHADES.cacao.price}</span>
+            <span>Add cocoa — €{SHADES.cacao.price}</span>
           </button>
         </div>
 

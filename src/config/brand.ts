@@ -29,8 +29,8 @@ export const BRAND = {
 export const SHADES: Record<ShadeId, ShadeConfig> = {
   cacao: {
     id: 'cacao',
-    name: 'cacao',
-    label: '01/03 — Cacao',
+    name: 'cocoa',
+    label: '01/03 — Cocoa',
     code: 'BR-01',
     hex: '#4A2B1B',
     capHex: '#2B1810',
@@ -39,12 +39,12 @@ export const SHADES: Record<ShadeId, ShadeConfig> = {
     price: 28,
     tagline: 'Roasted espresso-bean glaze with a sheer cocoa stain.',
     description:
-      'Melts on contact like dark ganache. Buildable sheer-to-velvet tint with cold-pressed cacao butter.',
+      'Melts on contact like dark ganache. Buildable sheer-to-velvet tint with cold-pressed cocoa butter.',
   },
   peche: {
     id: 'peche',
-    name: 'pêche',
-    label: '02/03 — Pêche',
+    name: 'peach',
+    label: '02/03 — Peach',
     code: 'BR-02',
     hex: '#E68A6E',
     capHex: '#D67B60',
@@ -57,8 +57,8 @@ export const SHADES: Record<ShadeId, ShadeConfig> = {
   },
   framboise: {
     id: 'framboise',
-    name: 'framboise',
-    label: '03/03 — Framboise',
+    name: 'raspberry',
+    label: '03/03 — Raspberry',
     code: 'BR-03',
     hex: '#B81332',
     capHex: '#8E0D26',
