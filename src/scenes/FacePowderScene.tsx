@@ -4,6 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { scrollState } from '../state/scrollStore';
 import { mouseState } from '../hooks/useMouseParallax';
 import { useDevicePerformance } from '../hooks/useDevicePerformance';
+import { computeSineWavePositions } from '../utils/waveLayout';
 
 /**
  * FACE & POWDER HERO 3D SCENE
@@ -16,6 +17,7 @@ export const FacePowderScene: React.FC = () => {
   const jarLidRef = useRef<THREE.Mesh>(null);
   const brushRef = useRef<THREE.Group>(null);
   const particlesRef = useRef<THREE.InstancedMesh>(null);
+  const bottleRefs = useRef<(THREE.Group | null)[]>([]);
   const { viewport } = useThree();
   const { isMobile } = useDevicePerformance();
 
@@ -68,6 +70,25 @@ export const FacePowderScene: React.FC = () => {
       });
       particlesRef.current.instanceMatrix.needsUpdate = true;
     }
+
+    // Foundation bottles float along a smooth sine wave on the right, never touching the jar
+    const bottleWave = computeSineWavePositions({
+      count: 4,
+      progress: p * Math.PI * 1.5 + t * 0.4,
+      centerX: isMobile ? 1.15 : 1.75,
+      baseY: -0.1,
+      baseZ: -0.2,
+      amplitude: isMobile ? 0.14 : 0.22,
+      phase: 1.1,
+      spacingX: isMobile ? 0.56 : 0.72,
+      spacingY: 0.12,
+      minGapX: 0.54,
+      minGapY: 0.55,
+    });
+    bottleRefs.current.forEach((el, i) => {
+      if (!el || !bottleWave[i]) return;
+      el.position.set(bottleWave[i].x, bottleWave[i].y, bottleWave[i].z);
+    });
   });
 
   const foundationTones = ['#F1DEC9', '#DEC1A4', '#C29168', '#764830'];
@@ -100,9 +121,16 @@ export const FacePowderScene: React.FC = () => {
         </instancedMesh>
       </group>
 
-      {/* Foundation bottles on skin-tone gradient */}
+      {/* Foundation bottles along sine-wave skin-tone gradient */}
       {foundationTones.map((hex, i) => (
-        <group key={hex} position={[0.75 + i * 0.58, -0.15, -0.25 - i * 0.15]} scale={0.72}>
+        <group
+          key={hex}
+          ref={(el) => {
+            bottleRefs.current[i] = el;
+          }}
+          position={[0.75 + i * 0.72, -0.1, -0.2]}
+          scale={0.68}
+        >
           <mesh castShadow>
             <cylinderGeometry args={[0.34, 0.32, 1.2, 28]} />
             <meshPhysicalMaterial color={hex} roughness={0.25} clearcoat={0.6} />

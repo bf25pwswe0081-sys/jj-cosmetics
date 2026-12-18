@@ -6,6 +6,7 @@ import { LipTube } from '../components/LipTube';
 import { BRAND, MODEL_PATHS, SHADES } from '../config/brand';
 import { scrollState } from '../state/scrollStore';
 import { mouseState } from '../hooks/useMouseParallax';
+import { computeSineWavePositions } from '../utils/waveLayout';
 
 function GLBToteBag({ path }: { path: string }) {
   const { scene } = useGLTF(path);
@@ -158,22 +159,27 @@ export const BagScene: React.FC = () => {
       bagRef.current.scale.setScalar(s);
     }
 
-    // Lipsticks neatly aligned side-by-side above the bag so none touch or pass through each other
+    // Lipsticks float along a smooth sine-wave above the bag with collision protection
     const dropProgress = THREE.MathUtils.smoothstep(p, 0.15, 0.65);
-    const tubeConfigs = [
-      { ref: tube1Ref, xOff: -0.44, zOff: 0.08, delay: 0 },
-      { ref: tube2Ref, xOff: 0.0, zOff: 0.08, delay: 0.08 },
-      { ref: tube3Ref, xOff: 0.44, zOff: 0.08, delay: 0.16 },
-    ];
+    const wave = computeSineWavePositions({
+      count: 3,
+      progress: p * Math.PI * 1.4 + t * 0.4,
+      centerX: 0,
+      baseY: THREE.MathUtils.lerp(2.7, 1.05, dropProgress),
+      baseZ: 0.15,
+      amplitude: isMobile ? 0.14 : 0.22,
+      phase: 1.25,
+      spacingX: 0.56,
+      spacingY: 0.08,
+      minGapX: 0.52,
+      minGapY: 0.45,
+    });
 
-    tubeConfigs.forEach(({ ref, xOff, zOff, delay }) => {
-      if (!ref.current) return;
-      const localP = THREE.MathUtils.clamp((dropProgress - delay) / (1 - delay), 0, 1);
-      const eased = 1 - Math.pow(1 - localP, 3);
-      const y = THREE.MathUtils.lerp(2.8, 0.82, eased);
-      ref.current.position.set(xOff, y, zOff);
-      ref.current.rotation.set(0.08, t * 0.35 + delay * 6, 0);
-      ref.current.scale.setScalar(0.5);
+    [tube1Ref, tube2Ref, tube3Ref].forEach((ref, i) => {
+      if (!ref.current || !wave[i]) return;
+      ref.current.position.set(wave[i].x, wave[i].y, wave[i].z);
+      ref.current.rotation.set(0.08, t * 0.35 + i * 0.5, 0);
+      ref.current.scale.setScalar(0.48);
     });
 
     // Bill / Receipt stays strictly on its own dedicated left side — never crosses the bag or lipsticks

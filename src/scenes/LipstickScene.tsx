@@ -4,6 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { scrollState } from '../state/scrollStore';
 import { mouseState } from '../hooks/useMouseParallax';
 import { SHADES } from '../config/brand';
+import { computeSineWavePositions } from '../utils/waveLayout';
 
 const BulletTube: React.FC<{
   color: string;
@@ -59,6 +60,7 @@ export const LipstickScene: React.FC = () => {
   const heroCapRef = useRef<THREE.Mesh>(null);
   const heroBulletRef = useRef<THREE.Group>(null);
   const ringRef = useRef<THREE.Group>(null);
+  const shadeRefs = useRef<(THREE.Group | null)[]>([]);
 
   const { viewport } = useThree();
   const isMobile = viewport.width < 5.5;
@@ -101,17 +103,34 @@ export const LipstickScene: React.FC = () => {
       heroTubeRef.current.visible = ringMix < 0.98;
     }
 
-    // Phase 2 (0.52..1): 3 shades orbit cleanly in a ring without touching
+    // Phase 2 (0.52..1): 3 shades float along a smooth, collision-free sine wave
     if (ringRef.current) {
-      const ringIn = THREE.MathUtils.smoothstep(p, 0.52, 0.72);
+      const ringIn = THREE.MathUtils.smoothstep(p, 0.52, 0.68);
       ringRef.current.visible = ringIn > 0.02;
-      ringRef.current.scale.setScalar(ringIn * (isMobile ? 0.52 : 0.68));
-      ringRef.current.rotation.y = (p - 0.52) * Math.PI * 2.0 + t * 0.25 + mx * 0.2;
-      ringRef.current.rotation.x = 0.12 + my * 0.08;
+      ringRef.current.scale.setScalar(ringIn * (isMobile ? 0.54 : 0.72));
+      ringRef.current.rotation.set(0.08 + my * 0.06, mx * 0.12, 0);
+
+      const wave = computeSineWavePositions({
+        count: 3,
+        progress: (p - 0.52) * Math.PI * 2.4 + t * 0.5,
+        centerX: 0,
+        baseY: 0,
+        baseZ: 0,
+        amplitude: isMobile ? 0.25 : 0.45,
+        phase: 1.4,
+        spacingX: isMobile ? 1.15 : 1.75,
+        spacingY: isMobile ? 0.16 : 0.25,
+        minGapX: isMobile ? 1.0 : 1.45,
+        minGapY: 0.85,
+      });
+
+      shadeRefs.current.forEach((el, i) => {
+        if (!el || !wave[i]) return;
+        el.position.set(wave[i].x, wave[i].y, wave[i].z);
+        el.rotation.set(0.12, t * 0.35 + i * 0.9, 0.06);
+      });
     }
   });
-
-  const ringRadius = isMobile ? 1.25 : 1.85;
 
   return (
     <group ref={rootRef} visible={false}>
@@ -123,14 +142,13 @@ export const LipstickScene: React.FC = () => {
       />
 
       <group ref={ringRef} visible={false}>
-        {[SHADES.cacao.hex, SHADES.peche.hex, SHADES.framboise.hex].map((hex, i) => {
-          const angle = (i / 3) * Math.PI * 2;
-          return (
-            <group
-              key={hex}
-              position={[Math.cos(angle) * ringRadius, 0, Math.sin(angle) * ringRadius]}
-              rotation={[0.15, -angle, 0.12]}
-            >
+        {[SHADES.cacao.hex, SHADES.peche.hex, SHADES.framboise.hex].map((hex, i) => (
+          <group
+            key={hex}
+            ref={(el) => {
+              shadeRefs.current[i] = el;
+            }}
+          >
               {/* Uncapped bullet */}
               <mesh position={[0, -0.45, 0]} castShadow>
                 <cylinderGeometry args={[0.24, 0.24, 1.0, 32]} />
@@ -145,8 +163,7 @@ export const LipstickScene: React.FC = () => {
                 <meshPhysicalMaterial color={hex} roughness={0.28} clearcoat={0.45} />
               </mesh>
             </group>
-          );
-        })}
+        ))}
       </group>
     </group>
   );

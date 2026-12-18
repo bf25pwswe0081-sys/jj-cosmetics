@@ -5,6 +5,7 @@ import { LipTube } from '../components/LipTube';
 import { SHADES } from '../config/brand';
 import { scrollState } from '../state/scrollStore';
 import { mouseState } from '../hooks/useMouseParallax';
+import { computeSineWavePositions } from '../utils/waveLayout';
 
 /**
  * Generates a crisp high-DPI CanvasTexture for the giant "brune" wordmark
@@ -89,52 +90,55 @@ export const HeroScene: React.FC = () => {
       mat.opacity = THREE.MathUtils.clamp(1 - cacaoP * 1.5, 0, 1);
     }
 
-    const tubeBaseScale = isMobile ? 0.52 : 0.72;
+    const tubeBaseScale = isMobile ? 0.5 : 0.7;
 
-    // 1. Nude / Peach tube — Center lane
-    if (nudeTubeRef.current) {
-      const activeBoost = scrollState.activeShade === 'peche' ? 0.12 : 0;
-      nudeTubeRef.current.position.set(
-        mx * 0.1,
-        -0.45 + Math.sin(t * 1.1) * 0.05 + heroP * 1.05 + my * 0.08,
-        0.55 + activeBoost
-      );
-      nudeTubeRef.current.rotation.set(
-        0.14 + heroP * 0.25 + my * 0.1,
-        t * 0.35 + mx * 0.2,
-        -0.12 + heroP * 0.12
-      );
-      nudeTubeRef.current.scale.setScalar(tubeBaseScale * (1 - cacaoP * 0.2));
-    }
+    // Smooth sine-wave layout with collision check (guaranteed non-overlapping)
+    const wave = computeSineWavePositions({
+      count: 3,
+      progress: heroP * Math.PI * 1.6 + t * 0.45,
+      centerX: mx * 0.08,
+      baseY: -0.4 + heroP * 0.95 + my * 0.06,
+      baseZ: 0.35,
+      amplitude: isMobile ? 0.26 : 0.42,
+      phase: 1.35,
+      spacingX: isMobile ? 0.92 : 1.48,
+      spacingY: isMobile ? 0.12 : 0.18,
+      minGapX: isMobile ? 0.85 : 1.32,
+      minGapY: 0.75,
+    });
 
-    // 2. Cocoa tube — Left lane
+    // 1. Cocoa tube (wave slot 0)
     if (cacaoTubeRef.current) {
-      const activeBoost = scrollState.activeShade === 'cacao' ? 0.15 : 0;
-      cacaoTubeRef.current.position.set(
-        (isMobile ? -0.9 : -1.45) + mx * 0.1,
-        -0.52 + Math.cos(t * 0.95) * 0.05 + heroP * 1.05 + my * 0.08,
-        -0.38 + activeBoost
-      );
+      const activeBoost = scrollState.activeShade === 'cacao' ? 0.14 : 0;
+      cacaoTubeRef.current.position.set(wave[0].x, wave[0].y, wave[0].z + activeBoost);
       cacaoTubeRef.current.rotation.set(
-        -0.12 + heroP * 0.25 + my * 0.1,
-        -t * 0.28 + mx * 0.18,
-        0.18 - heroP * 0.1
+        -0.1 + heroP * 0.22 + my * 0.08,
+        -t * 0.28 + mx * 0.16,
+        0.12
       );
       cacaoTubeRef.current.scale.setScalar(tubeBaseScale * 1.02);
     }
 
-    // 3. Raspberry tube — Right lane
-    if (redTubeRef.current) {
-      const activeBoost = scrollState.activeShade === 'framboise' ? 0.15 : 0;
-      redTubeRef.current.position.set(
-        (isMobile ? 0.9 : 1.45) + mx * 0.1,
-        -0.42 + Math.sin(t * 1.25 + 1.5) * 0.05 + heroP * 1.05 + my * 0.08,
-        0.42 + activeBoost
+    // 2. Peach tube (wave slot 1)
+    if (nudeTubeRef.current) {
+      const activeBoost = scrollState.activeShade === 'peche' ? 0.14 : 0;
+      nudeTubeRef.current.position.set(wave[1].x, wave[1].y, wave[1].z + activeBoost);
+      nudeTubeRef.current.rotation.set(
+        0.1 + heroP * 0.22 + my * 0.08,
+        t * 0.32 + mx * 0.16,
+        -0.08
       );
+      nudeTubeRef.current.scale.setScalar(tubeBaseScale * (1 - cacaoP * 0.2));
+    }
+
+    // 3. Raspberry tube (wave slot 2)
+    if (redTubeRef.current) {
+      const activeBoost = scrollState.activeShade === 'framboise' ? 0.14 : 0;
+      redTubeRef.current.position.set(wave[2].x, wave[2].y, wave[2].z + activeBoost);
       redTubeRef.current.rotation.set(
-        0.12 + heroP * 0.25 + my * 0.12,
-        t * 0.32 + 1.2 + mx * 0.18,
-        0.18 + heroP * 0.1
+        0.1 + heroP * 0.22 + my * 0.08,
+        t * 0.3 + 1.2 + mx * 0.16,
+        0.12
       );
       redTubeRef.current.scale.setScalar(tubeBaseScale * 0.96);
     }

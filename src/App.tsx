@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { SHADES, ShadeId } from './config/brand';
 import { PRODUCTS, ProductItem } from './config/products';
+import { NavCategoryId } from './config/navigation';
 import { useMouseParallaxListener } from './hooks/useMouseParallax';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { scrollToSection, useScrollTimeline } from './hooks/useScrollTimeline';
@@ -29,6 +30,7 @@ import { NewArrivalsMarquee } from './components/NewArrivalsMarquee';
 import { BestsellersCarousel } from './components/BestsellersCarousel';
 import { ProductDetailDrawer } from './components/ProductDetailDrawer';
 import { WishlistDrawer } from './components/WishlistDrawer';
+import { CategoryPageOverlay } from './components/CategoryPageOverlay';
 import { FooterOverlay } from './components/FooterOverlay';
 import { CartDrawer, CartItem } from './components/CartDrawer';
 
@@ -102,6 +104,10 @@ export function App() {
     product: ProductItem | null;
     shadeId?: string;
   }>({ product: null });
+  const [activeCategoryPage, setActiveCategoryPage] = useState<{
+    categoryId: NavCategoryId | null;
+    subcategory?: string | null;
+  }>({ categoryId: null });
 
   useMouseParallaxListener();
   useScrollTimeline({ bgContainerRef: bgRef, reducedMotion });
@@ -270,12 +276,15 @@ export function App() {
       {/* Navigation */}
       <Navbar
         onNavigate={scrollToSection}
+        activeCategory={activeCategoryPage.categoryId}
+        onSelectCategory={(categoryId, subcategory) =>
+          setActiveCategoryPage({ categoryId, subcategory })
+        }
         cartCount={cartCount}
         wishlistCount={wishlistIds.length}
         onOpenCart={() => setCartOpen(true)}
         onOpenWishlist={() => setWishlistOpen(true)}
         onSelectProduct={(product) => setDetailState({ product })}
-        activeShade={activeShade}
       />
 
       {/* Intro torn-paper curtain overlay */}
@@ -378,6 +387,16 @@ export function App() {
         {/* 6. FOOTER / CTA */}
         <FooterOverlay />
       </main>
+
+      <CategoryPageOverlay
+        categoryId={activeCategoryPage.categoryId}
+        initialSubcategory={activeCategoryPage.subcategory}
+        onClose={() => setActiveCategoryPage({ categoryId: null })}
+        onOpenProduct={(product) => setDetailState({ product })}
+        onAddToBag={(product) => handleAddProduct(product, product.shades[0].id, 1)}
+        wishlistIds={wishlistIds}
+        onToggleWishlist={handleToggleWishlist}
+      />
 
       <ProductDetailDrawer
         product={detailState.product}

@@ -5,6 +5,7 @@ import { scrollState } from '../state/scrollStore';
 import { mouseState } from '../hooks/useMouseParallax';
 import { LipTube } from '../components/LipTube';
 import { SHADES } from '../config/brand';
+import { computeSineWavePositions } from '../utils/waveLayout';
 
 /**
  * GIFT SETS 3D SCENE
@@ -40,22 +41,26 @@ export const GiftSetsScene: React.FC = () => {
       lidRef.current.rotation.x = -open * 0.55;
     }
 
-    const rise1 = THREE.MathUtils.smoothstep(p, 0.22, 0.55);
-    const rise2 = THREE.MathUtils.smoothstep(p, 0.3, 0.65);
-    const rise3 = THREE.MathUtils.smoothstep(p, 0.38, 0.75);
+    const rise = THREE.MathUtils.smoothstep(p, 0.22, 0.72);
+    const wave = computeSineWavePositions({
+      count: 3,
+      progress: p * Math.PI * 1.5 + t * 0.45,
+      centerX: 0,
+      baseY: -0.1 + rise * 1.2,
+      baseZ: 0.1,
+      amplitude: isMobile ? 0.18 : 0.28,
+      phase: 1.3,
+      spacingX: isMobile ? 0.68 : 0.92,
+      spacingY: 0.1,
+      minGapX: 0.62,
+      minGapY: 0.5,
+    });
 
-    if (item1Ref.current) {
-      item1Ref.current.position.set(-0.65, -0.1 + rise1 * 1.15, 0);
-      item1Ref.current.rotation.y = t * 0.4;
-    }
-    if (item2Ref.current) {
-      item2Ref.current.position.set(0, -0.1 + rise2 * 1.35, 0.15);
-      item2Ref.current.rotation.y = -t * 0.35;
-    }
-    if (item3Ref.current) {
-      item3Ref.current.position.set(0.65, -0.1 + rise3 * 1.1, 0);
-      item3Ref.current.rotation.y = t * 0.3;
-    }
+    [item1Ref, item2Ref, item3Ref].forEach((ref, i) => {
+      if (!ref.current || !wave[i]) return;
+      ref.current.position.set(wave[i].x, wave[i].y, wave[i].z);
+      ref.current.rotation.y = (i % 2 === 0 ? 1 : -1) * t * 0.35;
+    });
 
     if (sparklesRef.current) {
       for (let i = 0; i < 16; i++) {

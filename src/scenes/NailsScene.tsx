@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { scrollState } from '../state/scrollStore';
 import { mouseState } from '../hooks/useMouseParallax';
+import { computeSineWavePositions } from '../utils/waveLayout';
 
 const NAIL_PALETTE = ['#B81332', '#E68A6E', '#4A2B1B', '#DEC4A2', '#1B1D29'];
 
@@ -13,6 +14,7 @@ const NAIL_PALETTE = ['#B81332', '#E68A6E', '#4A2B1B', '#DEC4A2', '#1B1D29'];
  */
 export const NailsScene: React.FC = () => {
   const rootRef = useRef<THREE.Group>(null);
+  const bottleRefs = useRef<(THREE.Group | null)[]>([]);
   const brushCapRef = useRef<THREE.Group>(null);
   const dropRef = useRef<THREE.Mesh>(null);
   const splashRef = useRef<THREE.Mesh>(null);
@@ -47,17 +49,38 @@ export const NailsScene: React.FC = () => {
       const splashScale = 0.5 + THREE.MathUtils.smoothstep(p, 0.35, 0.85) * 1.4;
       splashRef.current.scale.set(splashScale, 0.05, splashScale * 0.7);
     }
-  });
 
-  const spacing = isMobile ? 0.65 : 1.05;
+    const wave = computeSineWavePositions({
+      count: NAIL_PALETTE.length,
+      progress: p * Math.PI * 1.6 + t * 0.4,
+      centerX: 0,
+      baseY: 0,
+      baseZ: 0.1,
+      amplitude: isMobile ? 0.14 : 0.24,
+      phase: 1.0,
+      spacingX: isMobile ? 0.72 : 1.08,
+      spacingY: 0.08,
+      minGapX: isMobile ? 0.68 : 0.96,
+      minGapY: 0.55,
+    });
+    bottleRefs.current.forEach((el, i) => {
+      if (!el || !wave[i]) return;
+      el.position.set(wave[i].x, wave[i].y, wave[i].z);
+    });
+  });
 
   return (
     <group ref={rootRef} visible={false} scale={isMobile ? 0.72 : 1.0}>
       {NAIL_PALETTE.map((hex, i) => {
-        const x = (i - 2) * spacing;
         const isCenter = i === 2;
         return (
-          <group key={hex} position={[x, 0, isCenter ? 0.45 : -Math.abs(i - 2) * 0.25]}>
+          <group
+            key={hex}
+            ref={(el) => {
+              bottleRefs.current[i] = el;
+            }}
+            position={[(i - 2) * 1.08, 0, 0.1 + i * 0.14]}
+          >
             <mesh position={[0, -0.35, 0]} castShadow>
               <boxGeometry args={[0.56, 0.78, 0.42]} />
               <meshPhysicalMaterial color={hex} roughness={0.1} clearcoat={1} />
